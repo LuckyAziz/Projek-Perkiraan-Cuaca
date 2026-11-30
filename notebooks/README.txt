@@ -1,0 +1,1 @@
+Folder EDA dan modeling
