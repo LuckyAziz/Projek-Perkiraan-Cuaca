@@ -16,11 +16,12 @@ import pandas as pd
 import requests
 
 # Koordinat perkiraan pusat Kelurahan Jebres. Cek ulang lewat Google Maps bila perlu.
-LAT = -7.5600
-LON = 110.8400
+LAT = -7.5568
+LON = 110.8545
 
+from datetime import date, timedelta
 START_DATE = "2022-01-01"
-END_DATE = "2026-11-25"  # Archive API punya jeda beberapa hari; jangan pakai hari ini
+END_DATE = (date.today() - timedelta(days=7)).isoformat() 
 
 URL = "https://archive-api.open-meteo.com/v1/archive"
 HOURLY = [
@@ -58,8 +59,16 @@ def ambil_per_tahun(tahun_awal, tahun_akhir):
             "timezone": "GMT",          # UTC
             "wind_speed_unit": "kmh",   # sama dengan BMKG (km/jam)
         }
-        r = requests.get(URL, params=params, timeout=60)
-        r.raise_for_status()
+         for percobaan in range(3):
+            try:
+                r = requests.get(URL, params=params, timeout=60)
+                r.raise_for_status()
+                break
+            except requests.RequestException as e:
+                print(f"Percobaan {percobaan + 1} gagal: {e}")
+                if percobaan == 2:
+                    raise
+                time.sleep(5 * (percobaan + 1))
         df = pd.DataFrame(r.json()["hourly"])
         frames.append(df)
         print(f"{tahun}: {len(df)} baris")
@@ -75,6 +84,9 @@ def main():
     df["utc_datetime"] = pd.to_datetime(df["utc_datetime"])
     df["local_datetime"] = df["utc_datetime"] + pd.Timedelta(hours=7)  # WIB
     df = df.drop_duplicates(subset="utc_datetime").sort_values("utc_datetime")
+    
+    if len(df) < 40000:
+        raise SystemExit(f"Data terlalu sedikit ({len(df)} baris), file lama tidak ditimpa.")
 
     os.makedirs("data", exist_ok=True)
     df.to_csv("data/historis_openmeteo.csv", index=False)
