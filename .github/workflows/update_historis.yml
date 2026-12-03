@@ -1,0 +1,26 @@
+name: Perbarui data historis
+
+on:
+  schedule:
+    - cron: "30 2 * * 1"   # tiap Senin 02:30 UTC (09:30 WIB)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  perbarui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python ambil_data_historis.py
+      - name: Simpan perubahan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/historis_openmeteo.csv
+          git diff --cached --quiet || (git commit -m "Perbarui data historis $(date -u +'%Y-%m-%d')" && git pull --rebase && git push)
