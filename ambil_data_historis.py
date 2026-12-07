@@ -59,7 +59,7 @@ def ambil_per_tahun(tahun_awal, tahun_akhir):
             "timezone": "GMT",          # UTC
             "wind_speed_unit": "kmh",   # sama dengan BMKG (km/jam)
         }
-         for percobaan in range(3):
+        for percobaan in range(3):
             try:
                 r = requests.get(URL, params=params, timeout=60)
                 r.raise_for_status()
