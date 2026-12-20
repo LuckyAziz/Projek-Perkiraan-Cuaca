@@ -153,6 +153,8 @@ Keunggulan ini diduga kuat berasal dari sifat *local overfitting* yang positif, 
 | 24 Jam | 77 (22 hujan) | BMKG (dari `tp`) | 0,36 | 0,64 | 0,459 |
 | **24 Jam** | 77 (22 hujan) | **BMKG (dari deskripsi)** | **0,59** | 0,45 | **0,513** |
 
+![Perbandingan F1-Score Hujan](grafik_perbandingan_f1_hujan.png)
+
 **Analisis:**
 Berbeda dengan suhu yang relatif halus perubahannya, prediksi hujan jauh lebih menantang sehingga persaingan antara Random Forest dan BMKG berlangsung ketat:
 * **Horizon 3 Jam:** BMKG (dari `tp`) unggul dengan F1 **0,56** berkat *recall* yang sangat tinggi (**0,82**). Artinya, dalam jangka sangat pendek, parameter curah hujan BMKG lebih sensitif menangkap potensi hujan lokal dibandingkan Random Forest (F1 0,48).
