@@ -161,10 +161,28 @@ Berbeda dengan suhu yang relatif halus perubahannya, prediksi hujan jauh lebih m
 * **Horizon 6 Jam:** Performa **Random Forest** (**0,727**) nyaris identik dengan BMKG `tp` (**0,733**) dan bahkan mengungguli BMKG deskripsi (**0,694**). Pada horizon ini, *trade-off* *precision* (0,74) dan *recall* (0,71) dari Random Forest terlihat sangat seimbang.
 * **Horizon 24 Jam:** **Random Forest** (**0,508**) berhasil melampaui BMKG `tp` (**0,459**) dan berada sangat dekat dengan BMKG deskripsi (**0,513**). Keunggulan utama Random Forest pada horizon ini terletak pada *recall* tertinggi (**0,68**), sedangkan BMKG deskripsi lebih konservatif dengan *precision* tinggi (**0,59**) namun *recall* rendah (**0,45**).
 
-### 4.3 Keterbatasan Evaluasi
-Jumlah sampel evaluasi langsung terhadap BMKG saat ini masih relatif kecil (`n = 33` untuk 3 jam, `n = 54` untuk 6 jam, dan `n = 77` untuk 24 jam). Hasil pengujian statistik lanjutan (seperti *bootstrapping*) dan pengumpulan data jangka panjang diperlukan untuk memastikan apakah keunggulan tipis pada kategori hujan signifikan secara statistik di berbagai musim (hujan dan kemarau).
+### 4.3 Uji Signifikansi Statistik (*Bootstrapping*) dan Keterbatasan Evaluasi
+Untuk memastikan apakah perbedaan akurasi antara **Random Forest (RF)** dan **BMKG** benar-benar signifikan secara statistik atau hanya kebetulan akibat ukuran sampel yang terbatas, dilakukan pengujian *bootstrap* dengan interval kepercayaan (*Confidence Interval* / CI) 95%. Apabila rentang `[CI_bawah, CI_atas]` **tidak melewati angka 0**, maka perbedaan dianggap signifikan.
 
----
+| Lead Waktu | Perbandingan | Selisih | CI Bawah | CI Atas | Sampel (`n`) | Jumlah Hari | Kesimpulan Statistik |
+|---|---|---|---|---|---|---|---|
+| 3 Jam | Suhu: BMKG − RF (MAE) | +0,731 | +0,278 | +1,308 | 33 | 13 | **Model lebih baik** |
+| 3 Jam | Suhu: BMKG terkoreksi − RF (MAE) | +0,678 | +0,224 | +1,175 | 33 | 13 | **Model lebih baik** |
+| 3 Jam | Hujan: RF − BMKG `tp` (F1) | −0,083 | −0,266 | +0,115 | 33 | 13 | Tidak dapat dibedakan |
+| 3 Jam | Hujan: RF − BMKG deskripsi (F1) | +0,025 | −0,155 | +0,228 | 33 | 13 | Tidak dapat dibedakan |
+| 6 Jam | Suhu: BMKG − RF (MAE) | +0,774 | +0,327 | +1,325 | 54 | 16 | **Model lebih baik** |
+| 6 Jam | Suhu: BMKG terkoreksi − RF (MAE) | +0,459 | +0,066 | +0,991 | 54 | 16 | **Model lebih baik** |
+| 6 Jam | Hujan: RF − BMKG `tp` (F1) | −0,006 | −0,103 | +0,076 | 54 | 16 | Tidak dapat dibedakan |
+| 6 Jam | Hujan: RF − BMKG deskripsi (F1) | +0,033 | −0,054 | +0,118 | 54 | 16 | Tidak dapat dibedakan |
+| 24 Jam | Suhu: BMKG − RF (MAE) | +0,652 | +0,320 | +0,983 | 77 | 15 | **Model lebih baik** |
+| 24 Jam | Suhu: BMKG terkoreksi − RF (MAE) | +0,538 | +0,199 | +0,849 | 77 | 15 | **Model lebih baik** |
+| 24 Jam | Hujan: RF − BMKG `tp` (F1) | +0,049 | −0,070 | +0,152 | 77 | 15 | Tidak dapat dibedakan |
+| 24 Jam | Hujan: RF − BMKG deskripsi (F1) | −0,004 | −0,200 | +0,177 | 77 | 15 | Tidak dapat dibedakan |
+
+**Interpretasi:**
+1. **Prediksi Suhu Signifikan Lebih Baik:** Seluruh nilai `CI_bawah` untuk perbandingan suhu bernilai positif (berkisar antara **+0,066 °C** hingga **+0,327 °C**), baik melawan BMKG asli maupun BMKG yang telah dikoreksi biasnya. Hal ini membuktikan secara statistik bahwa keunggulan **Random Forest** dalam menurunkan error suhu adalah **nyata dan konsisten** di seluruh horizon waktu (3, 6, dan 24 jam).
+2. **Prediksi Hujan Setara Secara Statistik:** Meskipun nilai titik F1-Score terlihat saling unggul tipis di beberapa horizon (misalnya BMKG `tp` lebih tinggi pada 3 jam dan RF lebih tinggi pada 24 jam), seluruh rentang interval kepercayaan melewati angka **0**. Oleh karena itu, performa klasifikasi hujan antara **Random Forest** dan **BMKG** **belum dapat dibedakan secara statistik**.
+3. **Keterbatasan Jumlah Data:** Evaluasi langsung ini dilakukan pada rentang waktu yang masih relatif singkat (**13 hingga 16 hari** dengan `n = 33` sampai `77` sampel). Pengumpulan data jangka panjang lintas musim (hujan dan kemarau) diperlukan untuk mempersempit interval kepercayaan pada klasifikasi hujan.
 
 ## BAB 5. PENUTUP
 
