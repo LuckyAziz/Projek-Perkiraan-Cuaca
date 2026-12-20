@@ -127,6 +127,8 @@ Pada klasifikasi hujan, **Random Forest** tetap mencetak skor F1 tertinggi di se
 | 6 Jam | 54 | 2,34 | **0,98** | 1,75 | 1,44 |
 | 24 Jam | 77 | 0,73 | **0,68** | 1,33 | 1,21 |
 
+![Perbandingan MAE Suhu](grafik_perbandingan_mae_suhu.png)
+
 **Analisis:**
 Random Forest mengungguli prakiraan suhu BMKG secara signifikan pada seluruh horizon waktu. Bahkan setelah BMKG dikoreksi bias sistematisnya (*BMKG terkoreksi bias*), nilai MAE Random Forest masih jauh lebih rendah:
 * **3 Jam:** MAE Random Forest (0,69 °C) lebih rendah sekitar **51%** dibanding BMKG asli (1,42 °C).
